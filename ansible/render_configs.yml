@@ -1,0 +1,45 @@
+---
+# Renders intended configs with the same Jinja2 templates the Python CLI uses,
+# then runs the compliance check. Runs locally: no device connections.
+- name: Render and validate network configs from the YAML source of truth
+  hosts: localhost
+  gather_facts: false
+  vars:
+    repo_root: "{{ playbook_dir }}/.."
+    out_dir: "{{ repo_root }}/build/ansible"
+    inv: "{{ lookup('file', repo_root + '/inventory/devices.yml') | from_yaml }}"
+  tasks:
+    - name: Create output directory
+      ansible.builtin.file:
+        path: "{{ out_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Render config for each device
+      ansible.builtin.template:
+        src: "{{ repo_root }}/netauto/templates/{{ item.platform }}_{{ item.role }}.j2"
+        dest: "{{ out_dir }}/{{ item.hostname }}.cfg"
+        mode: "0644"
+      vars:
+        hostname: "{{ item.hostname }}"
+        domain: "{{ inv.defaults.domain }}"
+        banner: "{{ inv.defaults.banner }}"
+        ntp_servers: "{{ inv.defaults.ntp_servers }}"
+        syslog_servers: "{{ inv.defaults.syslog_servers }}"
+        ospf: "{{ inv.defaults.ospf }}"
+        mgmt_ip: "{{ item.mgmt_ip }}"
+        mgmt_mask: "{{ item.mgmt_mask | default('') }}"
+        mgmt_vlan: "{{ item.mgmt_vlan | default('') }}"
+        default_gateway: "{{ item.default_gateway | default('') }}"
+        loopback: "{{ item.loopback | default('') }}"
+        vlans: "{{ item.vlans | default([]) }}"
+        interfaces: "{{ item.interfaces | default([]) }}"
+      loop: "{{ inv.devices }}"
+      loop_control:
+        label: "{{ item.hostname }}"
+
+    - name: Run compliance checks with the netauto CLI
+      ansible.builtin.command:
+        cmd: python -m netauto -i inventory/devices.yml check
+        chdir: "{{ repo_root }}"
+      changed_when: false
