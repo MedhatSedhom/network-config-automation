@@ -1,0 +1,24 @@
+rules:
+  - name: ssh-only-vty
+    must_contain: ['^ transport input ssh$']
+    must_not_contain: ['transport input (telnet|all)']
+  - name: no-http-server
+    must_contain: ['^no ip http server$', '^no ip http secure-server$']
+  - name: ntp-configured
+    must_contain: ['^ntp server \S+']
+  - name: syslog-configured
+    must_contain: ['^logging host \S+']
+  - name: password-encryption
+    must_contain: ['^service password-encryption$']
+  - name: login-banner
+    severity: medium
+    must_contain: ['^banner motd']
+  - name: no-plaintext-passwords
+    must_not_contain: ['^(enable )?password 0? ?\S+', '^username \S+ password 0 ']
+  - name: rapid-pvst
+    roles: [switch]
+    severity: medium
+    must_contain: ['^spanning-tree mode rapid-pvst$']
+  - name: ospf-enabled
+    roles: [router]
+    must_contain: ['^router ospf \d+']

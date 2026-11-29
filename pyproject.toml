@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "network-config-automation"
+version = "0.1.0"
+description = "Render, validate and diff network device configs from a YAML source of truth"
+requires-python = ">=3.10"
+dependencies = ["jinja2>=3.1", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.4"]
+
+[project.scripts]
+netauto = "netauto.cli:main"
+
+[tool.setuptools]
+packages = ["netauto"]
+
+[tool.setuptools.package-data]
+netauto = ["templates/*.j2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120

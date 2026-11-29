@@ -1,0 +1,7 @@
+# Fictional lab devices. Nothing here is reachable; the playbook runs on localhost.
+all:
+  children:
+    lab:
+      hosts:
+        localhost:
+          ansible_connection: local
